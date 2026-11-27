@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة قطار الطقس والمناخ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#6ec6f2;--navy:#0f3057;--yel:#ffcf33;--org:#ff8a1f;--grn:#3fb950;--red:#e5484d}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:Cairo,Tajawal,Tahoma,sans-serif;color:var(--navy);background:linear-gradient(#4fb3ee,#bfe9fb 60%,#e9f8ff);overflow-x:hidden;font-size:18px}
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sun{position:absolute;top:4%;left:6%;width:90px;height:90px;border-radius:50%;background:radial-gradient(#fff3a0,#ffcf33);box-shadow:0 0 60px #ffd54a;animation:pulse 4s infinite}
+.cl{position:absolute;font-size:70px;opacity:.9;animation:drift linear infinite}
+.hill{position:absolute;bottom:-30px;width:70%;height:180px;border-radius:50%}
+@keyframes drift{from{transform:translateX(-150px)}to{transform:translateX(110vw)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:14px 14px 40px;animation:in .5s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:clamp(30px,6vw,52px);font-weight:900;color:var(--navy);text-shadow:0 3px 0 #fff}
+h2{font-size:clamp(22px,4vw,30px)}
+.card{background:#fffffff2;border-radius:26px;padding:20px;box-shadow:0 10px 0 #0f305722,0 14px 30px #0f30572a;margin:14px 0}
+.c{text-align:center}
+.btn{font-family:inherit;font-size:22px;font-weight:900;border:0;border-radius:18px;padding:14px 30px;margin:6px;cursor:pointer;color:#fff;background:linear-gradient(var(--org),#f06a00);box-shadow:0 6px 0 #b34b00;transition:.15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34b00}
+.btn.b2{background:linear-gradient(#2a8cdc,#1666b0);box-shadow:0 6px 0 #0d4a82}
+input{font-family:inherit;font-size:22px;padding:12px 18px;border-radius:16px;border:3px solid #2a8cdc;width:min(320px,90%);text-align:center}
+.err{color:var(--red);font-weight:700;min-height:28px}
+.train{width:210px;height:95px;display:inline-block}
+.run{animation:chug 1s infinite}
+@keyframes chug{50%{transform:translateY(-4px)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mini{background:#fff;border-radius:20px;padding:14px;text-align:center;border:3px solid #cfe9fb;animation:in .6s both}
+.mini big{display:block;font-size:46px}
+.lb{list-style:none;padding:0}
+.lb li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;margin:6px 0;padding:8px 14px;font-weight:700}
+.lb span{flex:1}.lb em{font-style:normal;color:var(--org)}.lb b{width:34px;font-size:24px}
+.lb .r0{background:#fff3b8}.lb .r1{background:#e8eef5}.lb .r2{background:#fbe0c8}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:var(--navy);color:#fff;border-radius:20px;padding:10px 16px;font-weight:700}
+.prog{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.prog i{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:900;border:3px solid #9cc}
+.prog .d{background:var(--grn);color:#fff;border-color:var(--grn)}.prog .c{background:var(--yel);transform:scale(1.15)}
+.q h2{line-height:1.7}.q small{color:#557}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.opt{font-family:inherit;font-size:21px;font-weight:700;padding:18px;border-radius:20px;border:0;color:#fff;cursor:pointer;position:relative;box-shadow:0 6px 0 #0004;transition:.15s;text-align:right}
+.o0{background:#2a8cdc}.o1{background:#9b5de5}.o2{background:#f08a24}.o3{background:#14a8a0}
+.opt:hover:not(:disabled){transform:translateY(-3px) scale(1.02)}.opt:active:not(:disabled){transform:translateY(3px)}
+.opt.good{background:var(--grn)!important;opacity:1}.opt.bad{background:var(--red)!important}
+.opt:disabled{cursor:default;opacity:.6}.opt.good:disabled{opacity:1}
+.mk{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:30px;animation:pop .4s}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes pop{from{transform:translateY(-50%) scale(0)}}
+.fb{min-height:20px;margin-top:14px;font-size:20px;line-height:1.8}
+.fb>div{background:#fff;border-radius:18px;padding:14px;animation:in .4s}
+.fl{position:fixed;font-size:34px;font-weight:900;color:var(--org);pointer-events:none;animation:up 1.2s forwards;z-index:9;text-shadow:0 2px 0 #fff}
+@keyframes up{to{transform:translateY(-120px);opacity:0}}
+.conf{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.map{position:relative;height:min(62vw,420px);min-height:300px;background:linear-gradient(#9be0a0,#5cbf6a);border-radius:26px;border:6px solid #fff;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.st{position:absolute;transform:translate(-50%,-50%);width:92px;font-family:inherit;border:0;background:none;cursor:pointer;text-align:center;font-weight:900;font-size:13px;color:var(--navy)}
+.st .ic{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;margin:0 auto 2px;font-size:36px;border:5px solid #fff;box-shadow:0 5px 0 #0003;position:relative}
+.st.lock .ic{filter:grayscale(1);opacity:.7}.st.cur .ic{animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 12px #ffe56688,0 0 30px 10px #ffd54a}}
+.st .tg{position:absolute;top:-8px;right:-8px;font-size:24px}
+.st span.n{background:#fffd;border-radius:10px;padding:1px 6px;display:block}
+#tr{position:absolute;width:90px;transform:translate(-50%,-92%);transition:all 1.6s ease-in-out;z-index:3}
+.bdg{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:74px;margin:10px auto;border:8px solid #fff;box-shadow:0 0 40px var(--yel);animation:bdg 1s both}
+@keyframes bdg{from{transform:scale(0) rotate(-200deg)}70%{transform:scale(1.2) rotate(10deg)}}
+.road{height:100px;overflow:hidden;position:relative}
+.road .train{position:absolute;bottom:0;animation:go 5s linear infinite}
+@keyframes go{from{right:-230px}to{right:105%}}
+.box{width:130px;height:110px;margin:30px auto 10px;position:relative}
+.box .bd{position:absolute;bottom:0;width:130px;height:70px;background:#c2762b;border-radius:10px;border:4px solid #7a4510}
+.box .lid{position:absolute;top:0;width:140px;left:-5px;height:34px;background:#e19243;border-radius:10px;border:4px solid #7a4510;transform-origin:left;animation:lid 1.2s .5s forwards}
+.box .key{position:absolute;left:35px;top:20px;font-size:60px;animation:key 1.4s .9s both}
+@keyframes lid{to{transform:rotate(-75deg)}}
+@keyframes key{from{transform:translateY(40px) scale(.3);opacity:0}to{transform:translateY(-60px)}}
+.vane{display:inline-block;animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.home{position:relative}
+@media(max-width:600px){body{font-size:16px}.opt{font-size:18px}.st{width:74px;font-size:11px}.st .ic{width:54px;height:54px;font-size:28px}.prog i{width:34px;height:34px}.sun{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="sun"></div>
+<div class="cl" style="top:8%;animation-duration:42s">☁️</div><div class="cl" style="top:20%;animation-duration:60s;animation-delay:-20s;font-size:50px">☁️</div><div class="cl" style="top:3%;animation-duration:75s;animation-delay:-45s;font-size:90px">⛅</div>
+<div class="hill" style="right:-10%;background:#4cae5a"></div><div class="hill" style="left:-15%;background:#3b9b4a;height:140px"></div></div>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="tn" viewBox="0 0 210 95">
+<rect x="8" y="55" width="190" height="9" rx="4" fill="#0f3057"/>
+<rect x="18" y="18" width="62" height="40" rx="8" fill="#2a8cdc"/><rect x="26" y="25" width="20" height="16" rx="4" fill="#fff"/><rect x="52" y="25" width="20" height="16" rx="4" fill="#fff"/>
+<rect x="14" y="12" width="70" height="9" rx="4" fill="#ffcf33"/>
+<rect x="84" y="30" width="86" height="28" rx="14" fill="#ff8a1f"/><rect x="150" y="14" width="22" height="22" rx="4" fill="#e5484d"/><rect x="146" y="8" width="30" height="8" rx="4" fill="#0f3057"/>
+<path d="M170 58 L205 66 L170 66Z" fill="#ffcf33"/>
+<circle cx="150" cy="22" r="6" fill="#fff" opacity=".8"/><circle cx="160" cy="6" r="7" fill="#fff" opacity=".6"/>
+<g fill="#0f3057"><circle cx="40" cy="70" r="14"/><circle cx="82" cy="70" r="14"/><circle cx="122" cy="70" r="14"/><circle cx="160" cy="70" r="14"/></g>
+<g fill="#ffcf33"><circle cx="40" cy="70" r="5"/><circle cx="82" cy="70" r="5"/><circle cx="122" cy="70" r="5"/><circle cx="160" cy="70" r="5"/></g></symbol></defs></svg>
+<main id="app"></main>
+<script>
+// ===== البيانات التعليمية =====  [نص السؤال، الاختيارات، رقم الإجابة الصحيحة، التفسير]
+const LV=[
+{n:"مين القصير ومين الطويل؟",d:"سهل",p:10,ic:"⏱️",bg:"#ffb84d",badge:"مستكشف الطقس",bi:"🔭",bc:"#ff8a1f",bm:"أحسنت! أصبحت مستكشفاً حقيقياً للطقس!",
+ intro:`<div class=grid><div class=mini><big>🌦️</big><h3>الطقس</h3><p>وصف حالة الجو (حرارة، رياح، أمطار) في فترة زمنية <b>قصيرة</b> تتراوح من يوم إلى أسبوع</p><p>مثال: اليوم الجو ممطر ☔</p></div><div class=mini><big>🗓️</big><h3>المناخ</h3><p>وصف حالة الجو في فترة زمنية <b>طويلة</b> فصل أو سنة كاملة</p><p>مثال: الصيف حار كل عام ☀️</p></div></div><div class=card><b>مراجعة سريعة:</b> الفرق بين الطقس والمناخ هو <b>الفترة الزمنية</b>: الطقس قصير، والمناخ طويل.</div>`,
+ q:[["وصف حالة الجو لفترة زمنية قصيرة يسمى ........",["المناخ","الطقس","الإقليم","البيئة"],1,"الطقس يصف حالة الجو في فترة زمنية قصيرة تتراوح من يوم إلى أسبوع.","فكّر: هل مدة يوم أو أسبوع قصيرة أم طويلة؟ نحن نبحث عن الاسم الذي يخص المدة القصيرة."],
+ ["وصف حالة الجو لفترة زمنية طويلة (فصل أو سنة) يسمى ........",["الطقس","السحب","المناخ","الرياح"],2,"المناخ يصف حالة الجو في فترة زمنية طويلة: فصل أو سنة كاملة.","تذكّر: الفصل أو السنة فترة طويلة، فهل الطقس الذي يتغير كل يوم يناسبها؟"],
+ ["يختلف الطقس عن المناخ في ........",["لون السماء","اسم الدولة","شكل الأرض","الفترة الزمنية"],3,"الطقس فترته قصيرة، أما المناخ ففترته طويلة.","الاختلاف ليس في لون السماء ولا في شكل الأرض، بل في طول المدة التي نصف فيها حالة الجو."],
+ ["أي العبارات التالية تصف المناخ وليس الطقس؟",["غداً سيكون الجو غائماً","هطلت أمطار غزيرة أمس","الصيف حار وجاف في بلادنا كل عام","الجو عاصف الآن"],2,"عبارة «كل عام» تصف حالة الجو لفترة طويلة، فهي المناخ. أما غداً وأمس والآن فتصف الطقس.","ابحث عن العبارة التي تتكرر كل عام؛ أما أمس والآن وغداً فمدتها قصيرة."],
+ ["ما الذي نصفه عندما نتحدث عن الطقس والمناخ؟",["حالة الجو من حرارة ورياح وأمطار","عدد سكان المدينة","أنواع الحيوانات في البلاد","ارتفاع الجبال"],0,"الطقس والمناخ يصفان حالة الجو (الحرارة والرياح والأمطار)، والفرق بينهما في طول الفترة الزمنية.","فكّر: ماذا تخبرنا نشرة الطقس؟ إنها تخبرنا عن الجو لا عن السكان أو الحيوانات."]]},
+{n:"محطة الأجهزة والقياس",d:"متوسط",p:15,ic:"🌡️",bg:"#7fd1ff",badge:"خبير الأرصاد",bi:"🏅",bc:"#2a8cdc",bm:"رائع! حصلت على وسام خبير الأرصاد!",
+ intro:`<div class=grid><div class=mini><big>🌡️</big><h3>الترمومتر</h3><p>وظيفته: قياس درجة <b>الحرارة</b></p></div><div class=mini><big><span class=vane>➤</span></big><h3>دوارة الرياح</h3><p>وظيفتها: تحديد <b>اتجاه الرياح</b></p></div><div class=mini><big>🌧️</big><h3>مقياس المطر</h3><p>وظيفته: قياس <b>الأمطار</b></p></div></div><div class=card>وصّل كل أداة بالشيء الذي تقيسه، وستصبح خبير أرصاد!</div>`,
+ q:[["الأداة المستخدمة لقياس درجات الحرارة هي ........",["دوارة الرياح","الترمومتر","مقياس المطر","البوصلة"],1,"الترمومتر هو الأداة التي تقيس درجة الحرارة.","فكّر في الأداة التي نضعها تحت اللسان عندما نشعر بالمرض."],
+ ["الأداة التي نحدد بها اتجاه الرياح هي ........",["مقياس المطر","الترمومتر","دوارة الرياح","الساعة"],2,"دوارة الرياح تدور مع الهواء فتبين لنا اتجاه الرياح.","ابحث عن الأداة التي تدور مع الهواء وتشير إلى اتجاهه."],
+ ["وضعت المدرسة مقياس المطر في الفناء المكشوف وليس داخل الفصل. لماذا؟",["ليقيس درجة الحرارة داخل الفصل","ليعرف اتجاه الرياح","ليجمع ماء المطر الذي يسقط من السماء","ليزين الفناء"],2,"مقياس المطر يوضع في مكان مكشوف حتى يصل إليه ماء المطر ونقيس كميته.","فكّر: هل يصل المطر إلى الأداة إذا وضعناها داخل الفصل؟"],
+ ["يشير ترمومتر الطقس في فناء المدرسة إلى 38 درجة مئوية. ماذا نستنتج؟",["الجو حار جداً","الجو بارد جداً","الجو ماطر","الرياح شديدة"],0,"كلما ارتفعت قراءة الترمومتر كان الجو أكثر حرارة، و38 درجة تعني جواً حاراً جداً.","تذكّر: الترمومتر يقيس الحرارة فقط، فهو لا يخبرنا عن المطر أو الرياح."],
+ ["أي الأدوات التالية لا تستخدم في قياس عناصر المناخ؟",["الترمومتر","مقياس المطر","دوارة الرياح","الساعة الحائطية"],3,"الترمومتر ومقياس المطر ودوارة الرياح أدوات أرصاد، أما الساعة فتقيس الوقت فقط.","ابحث عن الأداة التي لا تقيس الحرارة ولا الرياح ولا الأمطار."]]},
+{n:"صندوق عناصر المناخ",d:"فوق المتوسط",p:20,ic:"🎁",bg:"#c9a7ff",badge:"مفتاح الصندوق السحري",bi:"🔑",bc:"#9b5de5",bm:"مذهل! حصلت على مفتاح الصندوق السحري!",
+ intro:`<div class=grid><div class=mini><big>🌡️</big><h3>الحرارة</h3><p>تقاس بـ <b>الترمومتر</b></p></div><div class=mini><big>💨</big><h3>الرياح</h3><p>يحدد اتجاهها <b>دوارة الرياح</b></p></div><div class=mini><big>☔</big><h3>الأمطار</h3><p>تقاس بـ <b>مقياس المطر</b></p></div></div><div class=card>عناصر المناخ: <b>الحرارة والرياح والأمطار</b>. ضع كل عنصر في مكانه الصحيح لتفتح الصندوق السحري! 🎁</div>`,
+ q:[["من عناصر المناخ الحرارة والرياح و........",["الأمطار","السيارات","الكتب","الأشجار"],0,"عناصر المناخ هي الحرارة والرياح والأمطار.","عناصر المناخ أشياء نراها ونشعر بها في الجو؛ فهل السيارات أو الكتب منها؟"],
+ ["ارتدى التلاميذ المعاطف وحملوا المظلات في يوم بارد وممطر. أي عنصرين من عناصر المناخ أثّرا في اختيارهم؟",["الرياح والجبال","الأمطار والسيارات","الحرارة والأمطار","الحرارة والنجوم"],2,"المعطف يرتبط بالبرد أي الحرارة، والمظلة ترتبط بالأمطار، وكلاهما من عناصر المناخ.","المعطف يحمينا من شيء والمظلة تحمينا من شيء آخر؛ فكّر في السببين."],
+ ["أي عنصر من عناصر المناخ يجعل الأعلام ترفرف وأغصان الشجر تتمايل؟",["الأمطار","الرياح","الحرارة","الجبال"],1,"حركة الهواء هي الرياح، وهي من عناصر المناخ ويحدد اتجاهها بدوارة الرياح.","ما الذي يحرك الأشياء الخفيفة في الهواء دون أن نلمسها؟"],
+ ["أي زوج يربط عنصر المناخ بأداة قياسه ربطاً صحيحاً؟",["الأمطار – الترمومتر","الحرارة – دوارة الرياح","الرياح – مقياس المطر","الأمطار – مقياس المطر"],3,"الأمطار تقاس بمقياس المطر، والحرارة بالترمومتر، واتجاه الرياح بدوارة الرياح.","اربط كل أداة بالعنصر الذي صُنعت لقياسه، وانتبه لاسم كل أداة."],
+ ["إذا أردنا وصف مناخ مدينتنا فأي معلومات نجمعها على مدار السنة؟",["ألوان مبانيها","حرارتها ورياحها وأمطارها","عدد سياراتها","أسماء شوارعها"],1,"يوصف المناخ بعناصره الثلاثة (الحرارة والرياح والأمطار) خلال فترة طويلة.","فكّر: ما الأشياء التي تصف الجو في كل الفصول؟"]]},
+{n:"محطة السفر والأمان",d:"صعب",p:25,ic:"✈️",bg:"#ff9aa8",badge:"نجمة قائد القطار",bi:"⭐",bc:"#e5a800",bm:"بطل! حصلت على نجمة قائد القطار!",
+ intro:`<div class=grid><div class=mini><big>🧥</big><h3>الملابس المناسبة</h3><p>معرفة الطقس تساعدنا في اختيار ما نرتديه يومياً</p></div><div class=mini><big>✈️</big><h3>سفر آمن</h3><p>معرفة حالة الطقس تساعد الطائرات على السفر بأمان</p></div><div class=mini><big>🌦️</big><h3>الطقس والمناخ</h3><p>الطقس: فترة قصيرة. المناخ: فترة طويلة</p></div></div><div class=card>اكتشف فائدة دراسة الطقس: <b>معرفة حالة الطقس تفيدنا في تحديد نوع الملابس وسفر الطائرات بأمان</b>.</div>`,
+ q:[["معرفة حالة الطقس تفيدنا في تحديد نوع الملابس وسفر ........",["القطارات فقط","الطائرات بأمان","الكتب","النجوم"],1,"معرفة الطقس تساعد الطائرات على السفر بأمان وتساعدنا في اختيار الملابس.","فكّر في وسيلة سفر تتأثر كثيراً بالرياح والسحب والعواصف في السماء."],
+ ["تقول نشرة الطقس إن غداً رياحاً شديدة وأمطاراً غزيرة. ما التصرف الأنسب لرحلة مدرسية في حديقة مفتوحة؟",["الذهاب كما هو مخطط","الذهاب دون ملابس مناسبة","تأجيل الرحلة أو إقامتها في مكان مغلق","إلغاء الدراسة تماماً"],2,"معرفة الطقس تساعدنا في تأجيل الأنشطة الخطرة والحفاظ على سلامتنا.","فكّر في سلامة التلاميذ: هل الحديقة المفتوحة مكان مناسب وقت العاصفة؟"],
+ ["علل: أهمية دراسة الطقس والمناخ في حياتنا اليومية؟",["لأنها تغير الفصول","لأنها تساعدنا في اختيار الملابس والسفر بأمان","لأنها توقف الرياح","لأنها تزيد عدد الأيام"],1,"دراسة الطقس والمناخ تفيدنا في اختيار ملابسنا وتنظيم سفرنا بأمان.","فكّر فيما نفعله بعد سماع نشرة الطقس: ماذا نرتدي وكيف نسافر؟"],
+ ["يريد مزارع في بلادنا اختيار محصول يحتاج إلى أمطار كثيرة على مدار العام. ما المعلومة الأهم التي يحتاجها؟",["طقس أمس فقط","لون التربة فقط","مناخ المنطقة","عدد السيارات"],2,"المناخ يصف حالة الجو لفترة طويلة، لذلك يعتمد عليه المزارع في اختيار المحصول.","المحصول ينمو شهوراً طويلة، فهل يكفي أن يعرف حالة الجو ليوم واحد؟"],
+ ["قال سائق القطار: «سأخفض السرعة اليوم بسبب الضباب الكثيف». على ماذا بنى قراره؟",["على المناخ لأن الضباب يحدث كل عام","على لون القطار","على عدد الركاب","على الطقس لأن الضباب حالة جوية اليوم"],3,"الضباب الكثيف اليوم حالة جوية قصيرة المدة، وهي تدخل في الطقس.","هل الضباب الذي يتحدث عنه السائق لهذا اليوم فقط أم لسنة كاملة؟"]]}];
+const OKM=["أحسنت يا قائد القطار! 🚂","إجابة صحيحة! قطارك ينطلق!","رائع! أنت عالم أرصاد صغير!"];
+const NOM=["حاول مرة أخرى يا بطل، أنت قريب من الحل!","لا بأس! فكّر مرة أخرى، المحاولات تصنع الأبطال 💪"];
+const ST=[[85,64],[62,30],[38,64],[15,30]];
+const $=s=>document.querySelector(s),LS={g(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>+(+n).toFixed(2),T=()=>'<svg class="train run"><use href="#tn"/></svg>';
+let S=null;
+function fresh(n){S={name:n,lv:0,qi:0,att:3,score:0,bd:[],st:[0,0,0,0],ok:0,lock:false,saved:false}}
+function app(h){const a=$("#app");a.style.animation="none";a.offsetHeight;a.style.animation="";a.innerHTML=h;scrollTo(0,0)}
+function lbHTML(){const b=LS.g("wct_lb",{}),a=Object.entries(b).sort((x,y)=>y[1]-x[1]).slice(0,5);
+ return a.length?'<ol class=lb>'+a.map(([n,s],i)=>`<li class="r${i}"><b>${["🥇","🥈","🥉","4","5"][i]}</b><span>${esc(n)}</span><em>${fmt(s)} نقطة</em></li>`).join("")+"</ol>":"<p class=c>لا توجد نتائج بعد. كن أول بطل في اللوحة!</p>"}
+function conf(n=30){const e=["🎉","⭐","✨","🎈","🌟"];for(let i=0;i<n;i++){const s=document.createElement("span");s.className="conf";s.textContent=e[i%5];s.style.left=Math.random()*100+"vw";s.style.animationDuration=2+Math.random()*2.5+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
+function flt(t,el){const r=el.getBoundingClientRect(),s=document.createElement("div");s.className="fl";s.textContent=t;s.style.left=r.left+r.width/2+"px";s.style.top=r.top+"px";document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}
+
+// ===== 1) شاشة البداية =====
+function home(){app(`<div class="c home"><h1>🚂 رحلة قطار الطقس والمناخ</h1>${T()}
+<div class=card><h2>مرحباً بك أيها القائد الصغير! هل أنت مستعد لخوض المغامرة؟</h2>
+<p style="margin:10px 0">أنت قائد قطار الطقس والمناخ! القطار يتحرك بين أربع محطات، ولكي يعبر كل محطة عليك حل ألغاز بسيطة عن الطقس والمناخ وعناصره وأدوات قياسها.</p>
+<input id=nm maxlength=20 placeholder="اكتب اسمك هنا" value="${esc(LS.g("wct_name",""))}"><div class=err id=er></div>
+<button class=btn id=go>🚂 ابدأ المغامرة</button></div>
+<div class=card><h2>🏆 لوحة المتصدرين</h2>${lbHTML()}</div></div>`);
+ $("#go").onclick=()=>{const v=$("#nm").value.trim();if(v.length<2){$("#er").textContent="من فضلك اكتب اسمك (حرفان على الأقل) قبل البدء";$("#nm").classList.add("shake");setTimeout(()=>$("#nm").classList.remove("shake"),500);return}
+  LS.s("wct_name",v);fresh(v);instr()};
+ $("#nm").onkeydown=e=>{if(e.key=="Enter")$("#go").click()}}
+
+// ===== 2) التعليمات =====
+function instr(){app(`<div class=c><h1>قبل أن تبدأ رحلتك!</h1><div class=card><h2>أهلاً بك يا ${esc(S.name)}! 👋</h2></div>
+<div class=grid>
+<div class=mini><big>🚉</big><b>4 محطات تعليمية</b></div><div class=mini><big>❓</big><b>5 أسئلة في كل محطة</b></div>
+<div class=mini><big>❤️❤️❤️</big><b>3 محاولات لكل سؤال</b></div>
+<div class=mini><big>⭐</big><b>النقاط: 100% في المحاولة الأولى، 70% في الثانية، 40% في الثالثة</b></div>
+<div class=mini><big>🏅</big><b>شارة ومكافأة بعد كل محطة</b></div><div class=mini><big>🏆</big><b>لوحة المتصدرين لأفضل 5 تلاميذ</b></div></div>
+<button class=btn id=g1>🚂 هيا ننطلق</button><button class="btn b2" id=g2>🗺️ عرض خريطة المستويات</button></div>`);
+ $("#g1").onclick=$("#g2").onclick=()=>map(S.lv?S.lv-1:0)}
+
+// ===== 3) الخريطة =====
+function map(from){const cur=S.lv;
+ app(`<div class=c><h1>خريطة الرحلة</h1><div class=map>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M100 76 L85 64 Q74 50 62 30 Q50 47 38 64 Q26 47 15 30 L0 18" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M100 76 L85 64 Q74 50 62 30 Q50 47 38 64 Q26 47 15 30 L0 18" fill="none" stroke="#7a5230" stroke-width="5" stroke-dasharray="12 8" vector-effect="non-scaling-stroke"/></svg>
+${LV.map((l,i)=>`<button class="st ${i==cur?"cur":i>cur?"lock":""}" data-i=${i} style="left:${ST[i][0]}%;top:${ST[i][1]}%"><div class=ic style="background:${l.bg}">${l.ic}<span class=tg>${i<cur?"✅":i>cur?"🔒":"✨"}</span></div><span class=n>${l.n}</span></button>`).join("")}
+<div id=tr style="left:${ST[from][0]}%;top:${ST[from][1]}%"><svg class="train run" style="width:90px;height:42px"><use href="#tn"/></svg></div></div>
+<p id=ms class=err style="color:var(--navy)">المحطة الحالية: ${LV[cur].n}</p>
+<button class=btn id=go>🚉 ابدأ المحطة ${cur+1}</button></div>`);
+ setTimeout(()=>{const t=$("#tr");if(t){t.style.left=ST[cur][0]+"%";t.style.top=ST[cur][1]+"%"}},300);
+ document.querySelectorAll(".st").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==cur)intro();else{$("#ms").textContent=i<cur?"✅ لقد أكملت هذه المحطة بنجاح!":"🔒 هذه المحطة مغلقة! أكمل المحطات السابقة أولاً.";b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),500)}});
+ $("#go").onclick=intro}
+
+// ===== شاشة تمهيدية =====
+function intro(){S.qi=0;const L=LV[S.lv];
+ app(`<div class=c><h1>${L.ic} المحطة ${S.lv+1}: ${L.n}</h1><div class=card>درجة الصعوبة: <b>${L.d}</b> • 5 أسئلة • ${L.p} نقاط للسؤال • المكافأة: ${L.bi} ${L.badge}</div>${L.intro}<button class=btn id=go>🎮 ابدأ التحدي</button></div>`);
+ $("#go").onclick=quiz}
+
+// ===== شاشة الأسئلة =====
+function quiz(){const L=LV[S.lv],Q=L.q[S.qi];S.att=3;S.lock=false;
+ app(`<div class=hud><span>👦 ${esc(S.name)}</span><span>⭐ <b id=sc>${fmt(S.score)}</b></span><span>المستوى ${S.lv+1}: ${L.n}</span><span id=hr>❤️❤️❤️</span></div>
+<div class=prog>${[0,1,2,3,4].map(i=>`<i class="${i<S.qi?"d":i==S.qi?"c":""}">${i+1}</i>`).join("")}</div>
+<div class="card q c"><small>سؤال ${S.qi+1} من 5 • قيمة السؤال ${L.p} نقاط</small><h2>${Q[0]}</h2></div>
+<div class=opts>${Q[1].map((o,i)=>`<button class="opt o${i}" data-i=${i}>${"أبجد"[i]}) ${o}</button>`).join("")}</div><div class=fb id=fb></div>`);
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.i,b))}
+function pick(i,b){if(S.lock||b.disabled)return;const L=LV[S.lv],Q=L.q[S.qi],all=document.querySelectorAll(".opt"),fb=$("#fb");
+ if(i==Q[2]){S.lock=true;const a=4-S.att,pts=L.p*[1,.7,.4][a-1];S.score+=pts;S.st[a-1]++;S.ok++;
+  b.classList.add("good");b.insertAdjacentHTML("beforeend",'<span class=mk>✔️</span>');all.forEach(x=>x.disabled=true);
+  $("#sc").textContent=fmt(S.score);flt("+"+fmt(pts),b);conf(18);
+  fb.innerHTML=`<div>🎉 <b>${OKM[Math.floor(Math.random()*3)]}</b><br>${Q[3]}<br><b>+${fmt(pts)} نقطة</b></div>`;nxt()}
+ else{S.att--;b.classList.add("bad","shake");b.insertAdjacentHTML("beforeend",'<span class=mk>❌</span>');b.disabled=true;$("#hr").textContent="❤️".repeat(S.att)+"🖤".repeat(3-S.att);
+  if(S.att==0){S.lock=true;S.st[3]++;all.forEach(x=>x.disabled=true);const g=all[Q[2]];g.classList.add("good");g.insertAdjacentHTML("beforeend",'<span class=mk>✔️</span>');
+   fb.innerHTML=`<div>💡 انتهت المحاولات الثلاث. الإجابة الصحيحة: <b>${Q[1][Q[2]]}</b><br>${Q[3]}<br>لا تقلق، لم تحصل على نقاط هذا السؤال، فلننتقل للسؤال التالي!</div>`;nxt()}
+  else fb.innerHTML=`<div>🤔 ${NOM[S.att%2]}<br>💡 ${Q[4]}<br>المحاولات المتبقية: ${S.att}</div>`}}
+function nxt(){const L=LV[S.lv];$("#fb").insertAdjacentHTML("beforeend",`<div class=c style="background:none"><button class=btn id=nx>${S.qi<4?"السؤال التالي ◀":"إلى شاشة المكافأة 🎁"}</button></div>`);
+ $("#nx").onclick=()=>{if(S.qi<4){S.qi++;quiz()}else reward()}}
+
+// ===== شاشة المكافأة =====
+function reward(){const L=LV[S.lv],last=S.lv==3;if(!S.bd.includes(S.lv))S.bd.push(S.lv);
+ app(`<div class=c><h1>🎊 أكملت المحطة ${S.lv+1}!</h1><div class=card>
+${S.lv==2?'<div class=box><div class=bd></div><div class=lid></div><div class=key>🔑</div></div>':""}
+<div class=bdg style="background:${L.bc}">${L.bi}</div><h2>${L.badge}</h2><p>${L.bm}</p><p>رصيدك الآن: <b>${fmt(S.score)}</b> نقطة</p></div>
+<div class=road><svg class=train><use href="#tn"/></svg></div>
+<button class=btn id=go>${last?"🏁 عرض النتيجة النهائية":"🚂 انطلق إلى المحطة التالية"}</button></div>`);
+ conf(40);$("#go").onclick=()=>{if(last)fin();else{S.lv++;map(S.lv-1)}}}
+
+// ===== الشاشة النهائية =====
+function fin(){if(!S.saved){S.saved=true;const b=LS.g("wct_lb",{});if(!(b[S.name]>=S.score))b[S.name]=S.score;LS.s("wct_lb",b)}
+ app(`<div class=c><h1>🏁 لقد أكملت رحلة قطار الطقس والمناخ!</h1><div class=road><svg class=train><use href="#tn"/></svg></div>
+<div class=card><h2>👑 بطل الأرصاد الجوية: ${esc(S.name)}</h2>
+<div class=grid style="margin:12px 0"><div class=mini><big>⭐</big><b>${fmt(S.score)} من 350</b></div><div class=mini><big>✅</big><b>${S.ok} من 20 إجابة صحيحة</b></div></div>
+<p>من المحاولة الأولى: <b>${S.st[0]}</b> • الثانية: <b>${S.st[1]}</b> • الثالثة: <b>${S.st[2]}</b> • دون نقاط: <b>${S.st[3]}</b></p>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0">${LV.map(l=>`<div style="width:120px"><div class=bdg style="width:86px;height:86px;font-size:44px;background:${l.bc};animation-delay:.3s">${l.bi}</div><small>${l.badge}</small></div>`).join("")}</div>
+<p style="font-size:20px;line-height:1.9">تهانينا يا ${esc(S.name)}! لقد أكملت رحلة قطار الطقس والمناخ، وأثبت أنك تستطيع فهم الطقس والمناخ وعناصرهما. استمر في التعلم واكتشاف العالم من حولك!</p>
+<button class=btn id=rp>🔁 إعادة اللعب</button><button class="btn b2" id=lb>🏆 عرض لوحة المتصدرين</button></div>
+<div class=card><h2>🏆 لوحة المتصدرين</h2>${lbHTML()}</div></div>`);
+ conf(80);setTimeout(()=>conf(50),1500);$("#rp").onclick=()=>{const n=S.name;fresh(n);map(0)};$("#lb").onclick=board}
+function board(){app(`<div class=c><h1>🏆 لوحة المتصدرين</h1><div class=card>${lbHTML()}</div><button class=btn id=b>${S&&S.saved?"رجوع للنتيجة":"رجوع"}</button></div>`);
+ $("#b").onclick=()=>S&&S.saved?fin():home()}
+home();
+</script>
+</body>
+</html>
